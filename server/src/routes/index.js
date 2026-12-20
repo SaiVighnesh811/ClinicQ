@@ -2,6 +2,12 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const authRoutes = require("./auth.routes");
+const staffRoutes = require("./staff.routes");
+const flagRoutes = require("./flag.routes");
+const scheduleRoutes = require("./schedule.routes");
+const doctorRoutes = require("./doctor.routes");
+const appointmentRoutes = require("./appointment.routes");
+const waitlistRoutes = require("./waitlist.routes");
 
 const router = express.Router();
 
@@ -16,7 +22,11 @@ router.get("/health", (req, res) => {
 });
 
 router.use("/auth", authRoutes);
-
-// Future route modules (staff, doctors, and appointments) will be mounted here.
+router.use("/staff", staffRoutes);
+router.use("/flags", flagRoutes);
+router.use("/schedules", scheduleRoutes);
+router.use("/doctors", doctorRoutes);
+router.use("/appointments", appointmentRoutes);
+router.use("/waitlist", waitlistRoutes);
 
 module.exports = router;

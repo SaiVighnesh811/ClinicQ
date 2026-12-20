@@ -444,6 +444,16 @@ textarea:disabled {
   box-shadow: var(--shadow-md);
 }
 
+.modal-content {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.modal-content textarea {
+  margin-bottom: var(--space-2);
+}
+
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -605,6 +615,10 @@ textarea:disabled {
 .header-inner nav a[aria-current="page"] {
   background: var(--primary-soft);
   color: var(--primary-dark);
+}
+
+.header-inner nav a.btn-primary {
+  color: #fff;
 }
 
 .account-controls {
@@ -822,6 +836,223 @@ textarea:disabled {
   line-height: 0.9;
 }
 
+.weekly-schedule {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.weekly-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.7fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+}
+
+.weekly-row-disabled {
+  background: #f8fafc;
+  color: var(--muted);
+}
+
+.day-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.day-toggle input {
+  width: 1rem;
+  min-height: 1rem;
+}
+
+.weekly-times {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(5rem, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.weekly-times label {
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+.weekly-times input {
+  min-width: 0;
+  padding: 0.45rem;
+}
+
+.no-break-button {
+  margin-bottom: 0.1rem;
+}
+
+.leave-form {
+  align-items: end;
+}
+
+.leave-form label {
+  flex: 1 1 12rem;
+}
+
+.leave-item {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+
+.slot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 650;
+}
+
+.slot-chip-button {
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+
+.slot-chip-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: #99f6e4;
+}
+
+.slot-chip-unavailable,
+.slot-chip-button:disabled {
+  border-color: var(--border);
+  background: #f1f5f9;
+  color: var(--muted);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.booking-panel,
+.waitlist-section {
+  margin-top: var(--space-5);
+}
+
+.character-count {
+  justify-self: end;
+}
+
+.appointment-card-heading,
+.waitlist-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.appointment-card-heading h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.appointment-card-heading p,
+.waitlist-card p {
+  margin: var(--space-1) 0;
+}
+
+.appointment-list {
+  margin-top: var(--space-4);
+}
+
+.front-desk-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.front-desk-controls label {
+  max-width: 24rem;
+}
+
+.front-desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.front-desk-grid .table-wrap {
+  margin-top: var(--space-4);
+}
+
+.walk-in-panel {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.walk-in-panel h3 {
+  margin-top: 0;
+}
+
+.doctor-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.doctor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.doctor-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.doctor-card-heading h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.doctor-avatar {
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  font-size: 1.2rem;
+}
+
+.doctor-slots-card {
+  margin-top: var(--space-5);
+}
+
+.doctor-slots-card > label,
+.doctor-slots-card > input {
+  max-width: 20rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  text-decoration: none;
+}
+
+.reports-section {
+  margin-top: var(--space-6);
+}
+
 /* Keep the old selectors in use by existing pages and form markup. */
 .inline-error {
   margin: 0;
@@ -863,8 +1094,19 @@ textarea:disabled {
 
   .grid-2,
   .grid-3,
-  .form-row {
+  .form-row,
+  .doctor-filters,
+  .front-desk-controls,
+  .front-desk-grid {
     grid-template-columns: 1fr;
+  }
+
+  .weekly-row {
+    grid-template-columns: 1fr;
+  }
+
+  .weekly-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .page-header {

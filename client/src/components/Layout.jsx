@@ -5,10 +5,25 @@ import Badge from './ui/Badge'
 import Logo from './ui/Logo'
 
 const roleLinks = {
-  patient: { to: '/dashboard', label: 'Dashboard' },
-  doctor: { to: '/dashboard', label: 'Dashboard' },
-  receptionist: { to: '/dashboard', label: 'Dashboard' },
-  admin: { to: '/dashboard', label: 'Dashboard' },
+  doctor: [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/doctor/schedule', label: 'My schedule' },
+    { to: '/doctor/report', label: 'Report staff' },
+  ],
+  receptionist: [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/reception', label: 'Front desk' },
+  ],
+  patient: [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/doctors', label: 'Find doctors' },
+    { to: '/appointments', label: 'My appointments' },
+  ],
+  admin: [
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/admin/staff', label: 'Staff' },
+    { to: '/admin/flags', label: 'Reports' },
+  ],
 }
 
 function Layout() {
@@ -31,11 +46,14 @@ function Layout() {
             {/*
               Later chapters will add role-specific links here as their pages are built.
             */}
-            {roleLinks[user.role] && (
-              <NavLink to={roleLinks[user.role].to}>
-                {roleLinks[user.role].label}
+            {(Array.isArray(roleLinks[user.role])
+              ? roleLinks[user.role]
+              : [roleLinks[user.role]]
+            ).map((link) => (
+              <NavLink key={link.to} to={link.to}>
+                {link.label}
               </NavLink>
-            )}
+            ))}
           </nav>
           <div className="account-controls">
             <span className="user-chip">

@@ -8,6 +8,14 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Register from './pages/Register'
+import StaffManagement from './pages/admin/StaffManagement'
+import FlagsReview from './pages/admin/FlagsReview'
+import ReportStaff from './pages/doctor/ReportStaff'
+import MySchedule from './pages/doctor/MySchedule'
+import Doctors from './pages/patient/Doctors'
+import DoctorDetail from './pages/patient/DoctorDetail'
+import MyAppointments from './pages/patient/MyAppointments'
+import FrontDesk from './pages/receptionist/FrontDesk'
 
 function App() {
   return (
@@ -31,6 +39,70 @@ function App() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          path="/admin/staff"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <StaffManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/flags"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <FlagsReview />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/report"
+          element={
+            <ProtectedRoute roles={['doctor']}>
+              <ReportStaff />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/schedule"
+          element={
+            <ProtectedRoute roles={['doctor']}>
+              <MySchedule />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctors"
+          element={
+            <ProtectedRoute roles={['patient']}>
+              <Doctors />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctors/:id"
+          element={
+            <ProtectedRoute roles={['patient']}>
+              <DoctorDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/appointments"
+          element={
+            <ProtectedRoute roles={['patient']}>
+              <MyAppointments />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reception"
+          element={
+            <ProtectedRoute roles={['receptionist']}>
+              <FrontDesk />
+            </ProtectedRoute>
+          }
+        />
         {/* Later chapters can wrap routes with <ProtectedRoute roles={["admin"]}>. */}
       </Route>
       <Route path="*" element={<NotFound />} />

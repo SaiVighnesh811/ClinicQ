@@ -1,10 +1,12 @@
 // Welcomes the signed-in user and shows a role-specific placeholder message.
 import { useAuth } from '../hooks/useAuth'
+import { Link } from 'react-router-dom'
 import Badge from '../components/ui/Badge'
 
 const roleCards = {
   patient: [
-    { title: 'Appointments', text: 'Book and manage your appointments here soon.' },
+    { title: 'Find a doctor', text: 'Browse doctors and view their published hours.', to: '/doctors' },
+    { title: 'My appointments', text: 'Review and manage your appointments.', to: '/appointments' },
     { title: 'Live queue', text: 'Follow your place in the clinic queue here soon.' },
   ],
   doctor: [
@@ -14,10 +16,17 @@ const roleCards = {
   receptionist: [
     { title: 'Check-in', text: 'Patient check-in tools will be available here soon.' },
     { title: 'Queue board', text: 'Clinic queue controls will be available here soon.' },
+    { title: 'Open front desk', text: 'Book walk-ins and manage daily appointments.', to: '/reception' },
   ],
   admin: [
+    { title: 'Manage staff', text: 'Create and manage doctor and receptionist accounts.', to: '/admin/staff' },
+    { title: 'Review reports', text: 'Review reports submitted by doctors.', to: '/admin/flags' },
     { title: 'Clinic overview', text: 'Clinic administration tools will be available here soon.' },
-    { title: 'Staff', text: 'Staff management will be available here soon.' },
+  ],
+  doctor: [
+    { title: 'Report a receptionist', text: 'Send a staff report to the clinic administrator.', to: '/doctor/report' },
+    { title: 'Set your schedule', text: 'Publish your weekly hours and preview available slots.', to: '/doctor/schedule' },
+    { title: 'Patient care', text: 'Your patient care tools will be available here soon.' },
   ],
 }
 
@@ -37,6 +46,11 @@ function Dashboard() {
             <Badge variant="neutral">Coming soon</Badge>
             <h2>{card.title}</h2>
             <p className="muted">{card.text}</p>
+            {card.to && (
+              <Link className="btn btn-primary btn-sm" to={card.to}>
+                Open
+              </Link>
+            )}
           </article>
         ))}
       </section>

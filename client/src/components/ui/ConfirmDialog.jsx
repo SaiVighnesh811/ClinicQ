@@ -8,6 +8,7 @@ function ConfirmDialog({
   confirmText = 'Confirm',
   danger = false,
   loading = false,
+  children,
   onConfirm,
   onCancel,
 }) {
@@ -46,6 +47,7 @@ function ConfirmDialog({
       >
         <h2 id="confirm-dialog-title">{title}</h2>
         <p>{message}</p>
+        {children && <div className="modal-content">{children}</div>}
         <div className="row modal-actions">
           <button
             className="btn btn-secondary"

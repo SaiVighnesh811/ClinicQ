@@ -18,8 +18,11 @@ class ApiError extends Error {
     return new ApiError(401, message);
   }
 
-  static forbidden(message = "You do not have permission to do this") {
-    return new ApiError(403, message);
+  static forbidden(
+    message = "You do not have permission to do this",
+    details,
+  ) {
+    return new ApiError(403, message, details);
   }
 
   static notFound(message = "Resource not found") {

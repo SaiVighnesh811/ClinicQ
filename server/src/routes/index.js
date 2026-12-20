@@ -1,6 +1,7 @@
 // Defines the API routes that are available before feature modules are added.
 const express = require("express");
 const mongoose = require("mongoose");
+const authRoutes = require("./auth.routes");
 
 const router = express.Router();
 
@@ -14,6 +15,8 @@ router.get("/health", (req, res) => {
   });
 });
 
-// Future route modules (auth, staff, doctors, and appointments) will be mounted here.
+router.use("/auth", authRoutes);
+
+// Future route modules (staff, doctors, and appointments) will be mounted here.
 
 module.exports = router;

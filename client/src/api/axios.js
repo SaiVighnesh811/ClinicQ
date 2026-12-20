@@ -17,6 +17,17 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (err) => {
+    if (
+      err.response?.status === 401 &&
+      !err.config?.url?.includes('/auth/login') &&
+      window.location.pathname !== '/login' &&
+      window.location.pathname !== '/register'
+    ) {
+      // An expired or invalid session must be cleared before sending the user to login.
+      localStorage.removeItem('token')
+      window.location.href = '/login'
+    }
+
     const error = new Error(
       err.response?.data?.message || 'Network error. Please try again.',
     )

@@ -5,7 +5,7 @@ process.env.NODE_ENV = "test";
 
 const request = require("supertest");
 const app = require("../src/app");
-const { generateSlots } = require("../src/utils/slots");
+const { generateSlots, numberSlots, onlyAfter } = require("../src/utils/slots");
 const {
   todayString,
   nowMinutes,
@@ -49,6 +49,27 @@ describe("slot generation", () => {
     expect(starts.some((time) => time >= "13:00" && time < "14:00")).toBe(false);
     expect(starts).toContain("12:45");
     expect(starts).toContain("14:00");
+  });
+
+  test("numbers slots by their position in the full working day", () => {
+    const slots = generateSlots({
+      start: "09:00",
+      end: "17:00",
+      breakStart: "13:00",
+      breakEnd: "14:00",
+      slotMinutes: 15,
+    });
+    const numbered = numberSlots(slots);
+    const remaining = onlyAfter(numbered, 12 * 60);
+
+    expect(numbered).toHaveLength(28);
+    expect(numbered[0]).toMatchObject({ startTime: "09:00", slotNumber: 1 });
+    expect(numbered.find((slot) => slot.startTime === "12:15").slotNumber).toBe(14);
+    expect(numbered.find((slot) => slot.startTime === "14:00").slotNumber).toBe(17);
+    expect(numbered.at(-1).slotNumber).toBe(28);
+    expect(remaining[0]).toMatchObject({ startTime: "12:15", slotNumber: 14 });
+    expect(remaining).toHaveLength(15);
+    expect(onlyAfter(slots, 24 * 60)).toEqual([]);
   });
 
   test("drops a partial final slot", () => {

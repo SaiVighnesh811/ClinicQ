@@ -37,6 +37,7 @@ function Home() {
           <h1>Skip the waiting room.</h1>
           <p>Clinic appointments and live queue updates, all in one place. Spend less time waiting and more time getting care.</p>
           <div className="row hero-actions">
+            <Link className="btn btn-secondary" to="/board">Live board</Link>
             {user ? (
               <Link className="btn btn-primary" to="/dashboard">Go to dashboard</Link>
             ) : !loading && (

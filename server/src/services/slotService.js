@@ -5,7 +5,7 @@ const DoctorSchedule = require("../models/DoctorSchedule");
 const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
 const { todayString, addDays, dayOfWeek, nowMinutes } = require("../utils/dateTime");
-const { generateSlots } = require("../utils/slots");
+const { generateSlots, numberSlots, onlyAfter } = require("../utils/slots");
 
 async function getDaySlots(doctorId, date) {
   const doctor = await User.findOne({
@@ -59,14 +59,17 @@ async function getDaySlots(doctorId, date) {
     };
   }
 
-  const slots = generateSlots({
+  const fullDaySlots = generateSlots({
     start: rule.start,
     end: rule.end,
     breakStart: rule.breakStart,
     breakEnd: rule.breakEnd,
     slotMinutes: schedule.slotMinutes,
-    afterMinutes: date === today ? nowMinutes() : -1,
   });
+  // Number the full day first so today's remaining slots keep their original positions.
+  const numberedSlots = numberSlots(fullDaySlots);
+  const slots =
+    date === today ? onlyAfter(numberedSlots, nowMinutes()) : numberedSlots;
   const heldAppointments = await Appointment.find({
     doctor: doctor._id,
     date,
@@ -82,7 +85,9 @@ async function getDaySlots(doctorId, date) {
     slotMinutes: schedule.slotMinutes,
     doctor: doctorView,
     slots: slots.map((slot) => ({
-      ...slot,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      slotNumber: slot.slotNumber,
       // Chapter 5 marks computed slots unavailable when an appointment holds them.
       available: !takenStarts.has(slot.startTime),
     })),

@@ -9,20 +9,26 @@ const roleLinks = {
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/doctor/schedule', label: 'My schedule' },
     { to: '/doctor/report', label: 'Report staff' },
+    { to: '/doctor/today', label: "Today's queue" },
+    { to: '/board', label: 'Live board' },
   ],
   receptionist: [
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/reception', label: 'Front desk' },
+    { to: '/board', label: 'Live board' },
   ],
   patient: [
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/doctors', label: 'Find doctors' },
     { to: '/appointments', label: 'My appointments' },
+    { to: '/board', label: 'Live board' },
   ],
   admin: [
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/admin/staff', label: 'Staff' },
     { to: '/admin/flags', label: 'Reports' },
+    { to: '/admin/insights', label: 'Insights' },
+    { to: '/board', label: 'Live board' },
   ],
 }
 

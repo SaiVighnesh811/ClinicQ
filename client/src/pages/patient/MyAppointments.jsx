@@ -9,7 +9,7 @@ import PageHeader from '../../components/ui/PageHeader'
 import Spinner from '../../components/ui/Spinner'
 import { cancelAppointment, myAppointments } from '../../api/appointments'
 import { leaveWaitlist, myWaitlist } from '../../api/waitlist'
-import { clinicToday, formatDateLong, formatTime12 } from '../../utils/date'
+import { canCancelOnline, clinicNowMinutes, clinicToday, formatDateLong, formatTime12 } from '../../utils/date'
 
 const STATUS_VARIANTS = {
   booked: 'info',
@@ -21,6 +21,15 @@ const STATUS_VARIANTS = {
 }
 
 const getId = (item) => item?.id ?? item?._id
+
+function isWithinOnlineCancellationCutoff(appointment) {
+  if (appointment.status !== 'booked' || appointment.date !== clinicToday()) {
+    return false
+  }
+  const [hour, minute] = appointment.startTime.split(':').map(Number)
+  const minutesUntilStart = hour * 60 + minute - clinicNowMinutes()
+  return minutesUntilStart >= 0 && minutesUntilStart < 60
+}
 
 function MyAppointments() {
   const location = useLocation()
@@ -128,17 +137,27 @@ function MyAppointments() {
                 </div>
                 <p>{formatDateLong(appointment.date)} · {formatTime12(appointment.startTime)} - {formatTime12(appointment.endTime)}</p>
                 <p><strong>Token #{appointment.tokenNumber}</strong></p>
-                {appointment.status === 'booked' && appointment.date > clinicToday() && (
+                {appointment.status === 'booked' && canCancelOnline(appointment) && (
                   <button className="btn btn-danger btn-sm" type="button" onClick={() => setCancelTarget(appointment)}>
                     Cancel appointment
                   </button>
                 )}
+                {appointment.status === 'booked' &&
+                  isWithinOnlineCancellationCutoff(appointment) && (
+                    <div className="row">
+                      <button className="btn btn-danger btn-sm" type="button" disabled>
+                        Cancel appointment
+                      </button>
+                      <span className="muted">Online cancellation closed (less than 60 minutes before). Please call the front desk.</span>
+                    </div>
+                  )}
               </article>
             ))}
           </section>
 
           <section className="stack waitlist-section">
             <h2>Waitlist</h2>
+            <p className="muted">If a slot is cancelled, the first person on the waitlist is booked automatically.</p>
             {waitlist.length === 0 ? (
               <EmptyState title="No waitlist entries" />
             ) : waitlist.map((entry) => (

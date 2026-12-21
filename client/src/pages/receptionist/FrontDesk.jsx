@@ -7,6 +7,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import PageHeader from '../../components/ui/PageHeader'
 import Spinner from '../../components/ui/Spinner'
 import { cancelAppointment, dayAppointments, walkInBooking } from '../../api/appointments'
+import { updateAppointmentStatus } from '../../api/queue'
 import { listDoctors, getDoctorSlots } from '../../api/doctors'
 import { clinicToday, formatTime12 } from '../../utils/date'
 
@@ -41,6 +42,8 @@ function FrontDesk() {
   const [cancelTarget, setCancelTarget] = useState(null)
   const [cancelReason, setCancelReason] = useState('')
   const [cancelling, setCancelling] = useState(false)
+  const [noShowTarget, setNoShowTarget] = useState(null)
+  const [statusLoading, setStatusLoading] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -143,7 +146,43 @@ function FrontDesk() {
     }
   }
 
+  async function handleCheckIn(appointment) {
+    setActionError('')
+    setSuccess('')
+    setStatusLoading(true)
+    try {
+      await updateAppointmentStatus(getId(appointment), 'arrived')
+      setSuccess(`${appointment.patientName} checked in`)
+      await refresh()
+    } catch (requestError) {
+      setActionError(requestError.message)
+    } finally {
+      setStatusLoading(false)
+    }
+  }
+
+  async function handleNoShow() {
+    if (!noShowTarget) return
+    setActionError('')
+    setSuccess('')
+    setStatusLoading(true)
+    try {
+      await updateAppointmentStatus(getId(noShowTarget), 'no_show')
+      setSuccess(`${noShowTarget.patientName} marked as no-show`)
+      setNoShowTarget(null)
+      await refresh()
+    } catch (requestError) {
+      setActionError(requestError.message)
+    } finally {
+      setStatusLoading(false)
+    }
+  }
+
   const selectedDoctor = doctors.find((doctor) => getId(doctor) === doctorId)
+  const queueCounts = appointments.reduce((counts, appointment) => {
+    counts[appointment.status] = (counts[appointment.status] || 0) + 1
+    return counts
+  }, {})
 
   return (
     <main className="container">
@@ -180,6 +219,13 @@ function FrontDesk() {
         <div className="front-desk-grid">
           <section className="card">
             <h2>Appointments</h2>
+            {date === clinicToday() && (
+              <p className="queue-summary-line">
+                Booked {queueCounts.booked || 0} · Arrived {queueCounts.arrived || 0} ·
+                In consultation {queueCounts.in_consultation || 0} · Completed {queueCounts.completed || 0} ·
+                No-show {queueCounts.no_show || 0}
+              </p>
+            )}
             {appointmentsError && <Alert type="error">{appointmentsError}</Alert>}
             {loadingAppointments ? (
               <div className="empty-state"><Spinner label="Loading appointments..." /></div>
@@ -201,9 +247,21 @@ function FrontDesk() {
                         <td><Badge variant={STATUS_VARIANTS[appointment.status] || 'neutral'}>{appointment.status.replaceAll('_', ' ')}</Badge></td>
                         <td>
                           {appointment.status === 'booked' && (
-                            <button className="btn btn-danger btn-sm" type="button" onClick={() => setCancelTarget(appointment)}>
-                              Cancel
-                            </button>
+                            <div className="row front-desk-actions">
+                              <button className="btn btn-danger btn-sm" type="button" onClick={() => setCancelTarget(appointment)}>
+                                Cancel
+                              </button>
+                              {date === clinicToday() && (
+                                <button className="btn btn-secondary btn-sm" type="button" disabled={statusLoading} onClick={() => handleCheckIn(appointment)}>
+                                  Check in
+                                </button>
+                              )}
+                              {date <= clinicToday() && (
+                                <button className="btn btn-ghost btn-sm" type="button" onClick={() => setNoShowTarget(appointment)}>
+                                  No-show
+                                </button>
+                              )}
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -224,7 +282,7 @@ function FrontDesk() {
             ) : slotData?.slots?.some((slot) => slot.available) ? (
               <div className="slot-grid">
                 {slotData.slots.filter((slot) => slot.available).map((slot) => (
-                  <button className="slot-chip slot-chip-button" key={slot.startTime} type="button" onClick={() => setSelectedSlot(slot)}>
+                  <button className="slot-chip slot-chip-button" key={slot.startTime} type="button" title={`Token #${slot.slotNumber}`} onClick={() => setSelectedSlot(slot)}>
                     {formatTime12(slot.startTime)}
                   </button>
                 ))}
@@ -280,6 +338,16 @@ function FrontDesk() {
         <label htmlFor="front-desk-cancel-reason">Reason (optional)</label>
         <textarea id="front-desk-cancel-reason" maxLength="200" value={cancelReason} onChange={(event) => setCancelReason(event.target.value)} />
       </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(noShowTarget)}
+        title="Mark as no-show?"
+        message="The slot is released and 3 no-shows in 90 days block online booking."
+        confirmText="Mark as no-show"
+        danger
+        loading={statusLoading}
+        onConfirm={handleNoShow}
+        onCancel={() => setNoShowTarget(null)}
+      />
     </main>
   )
 }

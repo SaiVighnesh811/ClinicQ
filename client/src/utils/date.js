@@ -9,13 +9,39 @@ export const DAY_NAMES = [
   'Saturday',
 ]
 
-export function clinicToday() {
+export function clinicToday(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(new Date())
+  }).format(now)
+}
+
+export function clinicNowMinutes(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(now)
+  const hour = Number(parts.find((part) => part.type === 'hour').value)
+  const minute = Number(parts.find((part) => part.type === 'minute').value)
+  return hour * 60 + minute
+}
+
+function toMinutes(time) {
+  const [hour, minute] = time.split(':').map(Number)
+  return hour * 60 + minute
+}
+
+// Keep this cancellation check aligned with the server's CANCEL_CUTOFF_MINUTES = 60 rule.
+export function canCancelOnline(appt, now = new Date()) {
+  if (appt.status !== 'booked') return false
+  const today = clinicToday(now)
+  if (appt.date < today) return false
+  if (appt.date > today) return true
+  return toMinutes(appt.startTime) - clinicNowMinutes(now) >= 60
 }
 
 export function addDaysStr(dateStr, days) {

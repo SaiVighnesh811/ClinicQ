@@ -14,6 +14,7 @@ function PublicHeader() {
         </Link>
         {!loading && (
           <nav aria-label="Account navigation">
+            <Link to="/board">Live board</Link>
             {user ? (
               <Link className="btn btn-primary" to="/dashboard">
                 Go to dashboard

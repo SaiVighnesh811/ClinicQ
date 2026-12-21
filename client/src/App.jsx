@@ -16,6 +16,9 @@ import Doctors from './pages/patient/Doctors'
 import DoctorDetail from './pages/patient/DoctorDetail'
 import MyAppointments from './pages/patient/MyAppointments'
 import FrontDesk from './pages/receptionist/FrontDesk'
+import TodayQueue from './pages/doctor/TodayQueue'
+import Board from './pages/Board'
+import Insights from './pages/admin/Insights'
 
 function App() {
   return (
@@ -23,6 +26,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/board" element={<Board />} />
       <Route
         path="/change-password"
         element={
@@ -56,6 +60,14 @@ function App() {
           }
         />
         <Route
+          path="/admin/insights"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <Insights />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/doctor/report"
           element={
             <ProtectedRoute roles={['doctor']}>
@@ -68,6 +80,14 @@ function App() {
           element={
             <ProtectedRoute roles={['doctor']}>
               <MySchedule />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/today"
+          element={
+            <ProtectedRoute roles={['doctor']}>
+              <TodayQueue />
             </ProtectedRoute>
           }
         />

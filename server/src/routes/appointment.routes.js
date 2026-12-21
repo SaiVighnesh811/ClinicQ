@@ -10,7 +10,11 @@ const {
   cancelSchema,
   dayQuerySchema,
 } = require("../validators/appointment.validators");
+const {
+  statusSchema,
+} = require("../validators/queue.validators");
 const controller = require("../controllers/appointment.controller");
+const queueController = require("../controllers/queue.controller");
 
 const router = express.Router();
 router.use(authenticate);
@@ -28,6 +32,17 @@ router.get(
   authorize("receptionist", "admin"),
   validate(dayQuerySchema),
   controller.day,
+);
+router.get(
+  "/doctor/today",
+  authorize("doctor"),
+  queueController.doctorToday,
+);
+router.patch(
+  "/:id/status",
+  authorize("doctor", "receptionist"),
+  validate({ params: objectIdParam.params, body: statusSchema.body }),
+  queueController.updateStatus,
 );
 router.patch(
   "/:id/cancel",

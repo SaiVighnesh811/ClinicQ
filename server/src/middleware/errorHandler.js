@@ -37,6 +37,9 @@ function errorHandler(err, req, res, next) {
   } else if (err.type === "entity.parse.failed") {
     statusCode = 400;
     message = "Malformed JSON";
+  } else if (err.type === "entity.too.large") {
+    statusCode = 413;
+    message = "Request body too large";
   } else {
     console.error(err);
   }

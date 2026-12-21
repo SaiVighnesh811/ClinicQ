@@ -48,6 +48,9 @@ const appointmentSchema = new mongoose.Schema(
       },
     },
     cancelledAt: Date,
+    arrivedAt: Date,
+    startedAt: Date,
+    completedAt: Date,
     cancelledBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -95,5 +98,13 @@ appointmentSchema.index(
 appointmentSchema.index({ patient: 1, date: -1 });
 // Supports the doctor's daily appointment view and status filtering.
 appointmentSchema.index({ doctor: 1, date: 1, status: 1 });
+// The database guarantees a doctor has only one patient in consultation at a time.
+appointmentSchema.index(
+  { doctor: 1, date: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: "in_consultation" },
+  },
+);
 
 module.exports = mongoose.model("Appointment", appointmentSchema);

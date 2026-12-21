@@ -1,6 +1,5 @@
 // Creates appointments safely and promotes the earliest eligible waitlist patient.
 const Appointment = require("../models/Appointment");
-const Counter = require("../models/Counter");
 const Waitlist = require("../models/Waitlist");
 const ApiError = require("../utils/ApiError");
 const { NO_SHOW_LIMIT, NO_SHOW_WINDOW_DAYS } = require("../config/rules");
@@ -58,7 +57,8 @@ async function createAppointment({
     );
   }
 
-  const tokenNumber = await Counter.nextSequence(`${doctorId}:${date}`);
+  // The slot position is unique automatically for each doctor and clinic date.
+  const tokenNumber = slot.slotNumber;
   try {
     const appointment = await Appointment.create({
       doctor: doctorId,

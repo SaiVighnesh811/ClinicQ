@@ -8,6 +8,8 @@ const scheduleRoutes = require("./schedule.routes");
 const doctorRoutes = require("./doctor.routes");
 const appointmentRoutes = require("./appointment.routes");
 const waitlistRoutes = require("./waitlist.routes");
+const queueRoutes = require("./queue.routes");
+const adminRoutes = require("./admin.routes");
 
 const router = express.Router();
 
@@ -28,5 +30,7 @@ router.use("/schedules", scheduleRoutes);
 router.use("/doctors", doctorRoutes);
 router.use("/appointments", appointmentRoutes);
 router.use("/waitlist", waitlistRoutes);
+router.use("/queue", queueRoutes);
+router.use("/admin", adminRoutes);
 
 module.exports = router;

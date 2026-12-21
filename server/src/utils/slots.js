@@ -37,4 +37,17 @@ function generateSlots({
   return slots;
 }
 
-module.exports = { generateSlots };
+function numberSlots(slots) {
+  return slots.map((slot, index) => ({
+    ...slot,
+    slotNumber: index + 1,
+  }));
+}
+
+function onlyAfter(slots, afterMinutes) {
+  return slots.filter(
+    (slot) => toMinutes(slot.startTime) > afterMinutes,
+  );
+}
+
+module.exports = { generateSlots, numberSlots, onlyAfter };

@@ -185,7 +185,7 @@ function DoctorDetail() {
                   key={slot.startTime}
                   type="button"
                   disabled={!slot.available}
-                  title={slot.available ? `Book ${formatTime12(slot.startTime)}` : 'Already booked'}
+                  title={`Token #${slot.slotNumber}`}
                   onClick={() => {
                     setSelectedSlot(slot)
                     setActionError('')
@@ -223,6 +223,7 @@ function DoctorDetail() {
         <section className="card booking-panel">
           <h2>Confirm your appointment</h2>
           <p><strong>{doctor.name}</strong> · {date} · {formatTime12(selectedSlot.startTime)}</p>
+          <p>Your token will be #{selectedSlot.slotNumber}</p>
           <form onSubmit={handleBooking}>
             <label htmlFor="booking-reason">Reason (optional)</label>
             <textarea id="booking-reason" maxLength="200" value={reason} onChange={(event) => setReason(event.target.value)} />

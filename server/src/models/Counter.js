@@ -1,4 +1,4 @@
-// Atomically assigns increasing appointment tokens for each doctor and clinic date.
+// Legacy counter model; slot-position tokens mean this model is no longer used.
 const mongoose = require("mongoose");
 
 const counterSchema = new mongoose.Schema(

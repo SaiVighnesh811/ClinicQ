@@ -1070,6 +1070,341 @@ textarea:disabled {
   color: var(--primary-dark);
 }
 
+.queue-summary-grid,
+.insights-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.queue-stat-card {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.queue-stat-card strong {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.queue-stat-info {
+  color: #1d4ed8;
+}
+
+.queue-stat-warning {
+  color: #b45309;
+}
+
+.queue-stat-success {
+  color: #15803d;
+}
+
+.queue-stat-danger {
+  color: #b91c1c;
+}
+
+.now-consultation-card,
+.call-next-section {
+  margin: var(--space-5) 0;
+}
+
+.now-consultation-card h2 {
+  margin-top: 0;
+}
+
+.call-next-section {
+  text-align: center;
+}
+
+.call-next-button {
+  min-width: min(100%, 22rem);
+  min-height: 4rem;
+  font-size: 1.25rem;
+}
+
+.call-next-section p {
+  margin-bottom: 0;
+}
+
+.queue-summary-line {
+  padding: var(--space-3);
+  border-radius: 0.6rem;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.front-desk-actions {
+  min-width: 13rem;
+}
+
+.board-page {
+  min-height: calc(100vh - 4.5rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background: #071321;
+  color: #f8fafc;
+}
+
+.board-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 1500px;
+  margin: 0 auto var(--space-6);
+}
+
+.board-heading h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+}
+
+.board-heading p {
+  margin: var(--space-2) 0 0;
+  color: #94a3b8;
+}
+
+.board-eyebrow,
+.board-now-label {
+  color: #5eead4 !important;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.board-update {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  color: #cbd5e1;
+}
+
+.board-reconnecting {
+  color: #fbbf24;
+}
+
+.board-doctors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.board-doctor-filter {
+  display: grid;
+  width: min(100%, 22rem);
+  gap: var(--space-1);
+  margin: 0 auto var(--space-5);
+  color: #cbd5e1;
+}
+
+.board-doctor-filter select {
+  border-color: #334155;
+  background: #12253a;
+  color: #f8fafc;
+}
+
+.board-doctors-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1000px;
+}
+
+.board-doctors-single .board-doctor-card {
+  min-height: 32rem;
+}
+
+.board-doctors-single .board-token {
+  font-size: clamp(8rem, 24vw, 15rem);
+}
+
+.board-doctor-card {
+  display: flex;
+  min-height: 24rem;
+  flex-direction: column;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #26384b;
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, #12253a, #0d1b2b);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 22%);
+}
+
+.board-doctor-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.board-doctor-card h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+
+.board-doctor-card header p {
+  margin: var(--space-1) 0;
+  color: #94a3b8;
+}
+
+.board-now-label {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.board-token {
+  display: block;
+  margin: auto;
+  color: #fff;
+  font-size: clamp(6rem, 17vw, 11rem);
+  font-weight: 850;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0 40px rgb(45 212 191 / 20%);
+}
+
+.board-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 3rem;
+  color: #cbd5e1;
+}
+
+.board-token-chip {
+  display: inline-flex;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border: 1px solid #256d70;
+  border-radius: 999px;
+  background: #123d45;
+  color: #99f6e4;
+  font-weight: 800;
+}
+
+.board-no-next {
+  color: #94a3b8;
+}
+
+.board-counts {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid #26384b;
+  color: #94a3b8;
+}
+
+.board-counts strong {
+  margin-left: var(--space-1);
+  color: #f8fafc;
+}
+
+.board-loading {
+  display: grid;
+  min-height: 40vh;
+  place-items: center;
+  color: #fff;
+}
+
+.board-page .empty-state {
+  color: #cbd5e1;
+}
+
+.insights-range {
+  min-width: 9rem;
+}
+
+.bar-chart {
+  display: grid;
+  height: 17rem;
+  grid-auto-columns: minmax(1.5rem, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: clamp(0.25rem, 1vw, 0.75rem);
+  overflow-x: auto;
+  padding-top: var(--space-4);
+}
+
+.bar-chart-column {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.bar-chart-track {
+  display: flex;
+  width: min(100%, 2.5rem);
+  height: 100%;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #f1f5f9;
+}
+
+.bar-chart-bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: linear-gradient(180deg, #2dd4bf, var(--primary));
+  transition: height 180ms ease;
+}
+
+.source-progress {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.source-progress .row {
+  justify-content: space-between;
+}
+
+.progress-track {
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.today-count-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.today-count-grid p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.today-count-grid strong {
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .container {
     padding: var(--space-6) 0;
@@ -1097,8 +1432,31 @@ textarea:disabled {
   .form-row,
   .doctor-filters,
   .front-desk-controls,
-  .front-desk-grid {
+  .front-desk-grid,
+  .today-count-grid {
     grid-template-columns: 1fr;
+  }
+
+  .queue-summary-grid,
+  .insights-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board-page {
+    padding: var(--space-4);
+  }
+
+  .board-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .board-update {
+    justify-items: start;
+  }
+
+  .board-doctor-card {
+    min-height: 20rem;
   }
 
   .weekly-row {

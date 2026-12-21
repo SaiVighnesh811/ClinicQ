@@ -1043,6 +1043,136 @@ textarea:disabled {
   max-width: 20rem;
 }
 
+.day-view-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.day-view-controls label {
+  flex-basis: 100%;
+}
+
+.day-view-controls input {
+  width: min(100%, 15rem);
+}
+
+.day-view-summary,
+.slot-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.day-view-summary {
+  margin: var(--space-4) 0;
+}
+
+.day-view-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.day-view-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend-swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid;
+  border-radius: 0.25rem;
+}
+
+.legend-free {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.legend-booked {
+  border-color: #0f766e;
+  background: #ccfbf1;
+}
+
+.legend-past {
+  border-color: #94a3b8;
+  background: #e2e8f0;
+}
+
+.day-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.slot-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid;
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.slot-free {
+  border-color: #15803d;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.slot-booked {
+  border-color: #0f766e;
+  background: #ccfbf1;
+  color: #134e4a;
+}
+
+.slot-past {
+  opacity: 0.62;
+}
+
+.slot-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.slot-card-heading > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.slot-token {
+  color: var(--text);
+}
+
+.slot-free-label {
+  color: #166534;
+}
+
+.slot-card-badges {
+  align-items: center;
+}
+
+.slot-reason {
+  overflow: hidden;
+  margin: 0;
+  color: #334155;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .back-link {
   display: inline-block;
   margin-bottom: var(--space-4);
@@ -1451,6 +1581,18 @@ textarea:disabled {
   .front-desk-grid,
   .today-count-grid {
     grid-template-columns: 1fr;
+  }
+
+  .day-view-controls {
+    align-items: stretch;
+  }
+
+  .day-view-controls input {
+    width: 100%;
+  }
+
+  .day-view-controls .btn {
+    flex: 1 1 calc(50% - var(--space-2));
   }
 
   .queue-summary-grid,

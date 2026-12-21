@@ -108,7 +108,16 @@ function Board() {
                   </div>
                   <span className="board-now-label">NOW SERVING</span>
                 </header>
-                <strong className="board-token">{doctor.nowServing ?? '-'}</strong>
+                {doctor.nowServing !== null ? (
+                  <strong className="board-token">{doctor.nowServing}</strong>
+                ) : (
+                  <div className="board-no-serving">
+                    <strong>No patient in consultation</strong>
+                    {doctor.waiting.length > 0 && (
+                      <span>Next up: #{doctor.waiting[0]}</span>
+                    )}
+                  </div>
+                )}
                 <div className="board-next">
                   <span>Next:</span>
                   {doctor.waiting.length

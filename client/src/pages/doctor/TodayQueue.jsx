@@ -76,6 +76,7 @@ function TodayQueue() {
         subtitle={data?.date ? formatDateLong(data.date) : ''}
         actions={<button className="btn btn-secondary" type="button" onClick={() => refresh()} disabled={loading}>Refresh</button>}
       />
+      <p className="help-text">Flow: the receptionist checks the patient in, then you call them from here.</p>
       {actionError && <Alert type="error">{actionError}</Alert>}
       {loading && !data ? (
         <div className="empty-state"><Spinner label="Loading today's queue..." /></div>
@@ -147,6 +148,11 @@ function TodayQueue() {
                         <td>{appointment.reason || '—'}</td>
                         <td><Badge variant={STATUS_VARIANTS[appointment.status] || 'neutral'}>{appointment.status.replaceAll('_', ' ')}</Badge></td>
                         <td>
+                          {appointment.status === 'booked' && (
+                            <span className="muted" title="The receptionist checks the patient in first">
+                              Waiting for check-in
+                            </span>
+                          )}
                           {appointment.status === 'arrived' && (
                             <button className="btn btn-primary btn-sm" type="button" disabled={Boolean(inConsultation) || Boolean(actionLoading)} onClick={() => changeStatus(appointment, 'in_consultation')}>
                               Start
@@ -157,6 +163,7 @@ function TodayQueue() {
                               Complete
                             </button>
                           )}
+                          {['completed', 'no_show'].includes(appointment.status) && '-'}
                         </td>
                       </tr>
                     ))}

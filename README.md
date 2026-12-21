@@ -703,7 +703,6 @@ The first request after a period of inactivity may be slow.
 
 Place the corresponding PNG files in `docs/screenshots/`.
 The directory is kept in version control with `.gitkeep`.
-The screenshot files are not included yet.
 
 | Screenshot | Caption |
 |---|---|
@@ -798,4 +797,9 @@ I used a general AI chat assistant to plan the chapter breakdown and to draft th
   verified manually instead.
 - **Client environment example is absent:** `VITE_API_URL` must be added to a
   local or deployment environment; no `client/.env.example` is checked in.
+
+### Planned next
+
+- Email notifications for booking confirmation, cancellation and waitlist promotion.
+- Automatic rescheduling of appointments when a doctor takes leave, plus schedule-conflict detection.
 

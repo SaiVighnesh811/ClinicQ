@@ -4,8 +4,13 @@ const DoctorLeave = require("../models/DoctorLeave");
 const Appointment = require("../models/Appointment");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
-const { todayString } = require("../utils/dateTime");
+const { todayString, nowMinutes } = require("../utils/dateTime");
 const { ACTIVE_STATUSES } = require("../config/rules");
+const { getDaySlots } = require("../services/slotService");
+const {
+  mergeSlotsWithAppointments,
+  summarizeDay,
+} = require("../utils/daySchedule");
 
 function defaultWeekly() {
   return Array.from({ length: 7 }, (_, dayOfWeek) => {
@@ -32,6 +37,57 @@ const getMySchedule = asyncHandler(async (req, res) => {
         isSaved: false,
       };
   res.json({ success: true, data: { schedule } });
+});
+
+const getMyDay = asyncHandler(async (req, res) => {
+  const date = req.validatedQuery.date;
+  const day = await getDaySlots(req.user._id, date, { forDoctor: true });
+
+  if (day.status !== "ok") {
+    return res.json({
+      success: true,
+      data: {
+        date,
+        status: day.status,
+        message: day.message,
+        slots: [],
+        summary: { total: 0, booked: 0, free: 0, freeUpcoming: 0 },
+      },
+    });
+  }
+
+  const appointments = await Appointment.find({
+    doctor: req.user._id,
+    date,
+    slotHeld: true,
+  })
+    .select("startTime tokenNumber patientName reason status source")
+    .lean();
+  const plainAppointments = appointments.map((appointment) => ({
+    id: String(appointment._id),
+    startTime: appointment.startTime,
+    tokenNumber: appointment.tokenNumber,
+    patientName: appointment.patientName,
+    reason: appointment.reason,
+    status: appointment.status,
+    source: appointment.source,
+  }));
+  const slots = mergeSlotsWithAppointments(day.slots, plainAppointments, {
+    date,
+    today: todayString(),
+    nowMin: nowMinutes(),
+  });
+
+  res.json({
+    success: true,
+    data: {
+      date,
+      status: "ok",
+      slotMinutes: day.slotMinutes,
+      slots,
+      summary: summarizeDay(slots),
+    },
+  });
 });
 
 const saveMySchedule = asyncHandler(async (req, res) => {
@@ -119,6 +175,7 @@ const removeLeave = asyncHandler(async (req, res) => {
 
 module.exports = {
   getMySchedule,
+  getMyDay,
   saveMySchedule,
   listMyLeaves,
   addLeave,

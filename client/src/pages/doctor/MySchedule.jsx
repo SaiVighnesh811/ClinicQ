@@ -1,19 +1,19 @@
-// Lets doctors set weekly availability, leave dates, and preview computed slots.
+// Lets doctors manage weekly availability, leave dates, and a booked-slot day view.
 import { useCallback, useEffect, useState } from 'react'
-import { useAuth } from '../../hooks/useAuth'
 import Alert from '../../components/ui/Alert'
+import Badge from '../../components/ui/Badge'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import EmptyState from '../../components/ui/EmptyState'
 import PageHeader from '../../components/ui/PageHeader'
 import Spinner from '../../components/ui/Spinner'
 import {
   addLeave,
+  getMyDay,
   getMySchedule,
   listMyLeaves,
   removeLeave,
   saveMySchedule,
 } from '../../api/schedule'
-import { getDoctorSlots } from '../../api/doctors'
 import { addDaysStr, clinicToday, DAY_NAMES, formatDateLong, formatTime12 } from '../../utils/date'
 
 const DISPLAY_DAYS = [1, 2, 3, 4, 5, 6, 0]
@@ -34,7 +34,6 @@ function defaultWeekly() {
 }
 
 function MySchedule() {
-  const { user } = useAuth()
   const [schedule, setSchedule] = useState({
     slotMinutes: 15,
     maxAdvanceDays: 14,
@@ -44,8 +43,11 @@ function MySchedule() {
   const [leaves, setLeaves] = useState([])
   const [leaveDate, setLeaveDate] = useState(clinicToday())
   const [leaveReason, setLeaveReason] = useState('')
-  const [previewDate, setPreviewDate] = useState(clinicToday())
-  const [preview, setPreview] = useState(null)
+  const [dayDate, setDayDate] = useState(clinicToday())
+  const [dayView, setDayView] = useState(null)
+  const [dayLoading, setDayLoading] = useState(false)
+  const [dayError, setDayError] = useState('')
+  const [dayRefreshKey, setDayRefreshKey] = useState(0)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [leaveLoading, setLeaveLoading] = useState(false)
@@ -80,30 +82,31 @@ function MySchedule() {
   }, [loadLeaves])
 
   useEffect(() => {
-    if (!schedule.isSaved || !previewDate) {
-      setPreview(null)
+    if (!schedule.isSaved || !dayDate) {
+      setDayView(null)
       return
     }
     let active = true
-    setPreviewLoading(true)
-    getDoctorSlots(user.id, previewDate)
+    setDayLoading(true)
+    setDayError('')
+    getMyDay(dayDate)
       .then((response) => {
-        if (active) setPreview(response.data.data)
+        if (active) setDayView(response.data.data)
       })
       .catch((requestError) => {
         if (active) {
-          setPreview(null)
-          setError(requestError.message)
+          setDayView(null)
+          setDayError(requestError.message)
         }
       })
       .finally(() => {
-        if (active) setPreviewLoading(false)
+        if (active) setDayLoading(false)
       })
 
     return () => {
       active = false
     }
-  }, [schedule.isSaved, previewDate, user.id])
+  }, [schedule.isSaved, dayDate, dayRefreshKey])
 
   function updateDay(dayOfWeek, updates) {
     setSchedule((current) => ({
@@ -326,31 +329,106 @@ function MySchedule() {
 
           {schedule.isSaved && (
             <section className="card">
-              <h2>Preview slots</h2>
-              <label htmlFor="preview-date">Date</label>
-              <input
-                id="preview-date"
-                type="date"
-                min={clinicToday()}
-                max={addDaysStr(clinicToday(), schedule.maxAdvanceDays)}
-                value={previewDate}
-                onChange={(event) => setPreviewDate(event.target.value)}
-              />
-              {previewLoading ? (
-                <div className="empty-state"><Spinner label="Loading slots..." /></div>
-              ) : preview?.message ? (
-                <Alert type="info">{preview.message}</Alert>
-              ) : preview?.slots?.length ? (
-                <div className="slot-grid">
-                  {preview.slots.map((slot) => (
-                    <span className="slot-chip" key={slot.startTime}>
-                      {formatTime12(slot.startTime)} - {formatTime12(slot.endTime)}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="muted">No slots available for this date.</p>
-              )}
+              <h2>Day view</h2>
+              <div className="day-view-controls">
+                <label htmlFor="day-view-date">Date</label>
+                <input
+                  id="day-view-date"
+                  type="date"
+                  value={dayDate}
+                  onChange={(event) => setDayDate(event.target.value)}
+                />
+                <button
+                  className="btn btn-secondary btn-sm"
+                  type="button"
+                  onClick={() => setDayDate((date) => addDaysStr(date, -1))}
+                >
+                  Previous day
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  type="button"
+                  onClick={() => setDayDate((date) => addDaysStr(date, 1))}
+                >
+                  Next day
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  type="button"
+                  disabled={dayLoading}
+                  onClick={() => setDayRefreshKey((key) => key + 1)}
+                >
+                  Refresh
+                </button>
+              </div>
+              {dayError && <Alert type="error">{dayError}</Alert>}
+              {dayLoading ? (
+                <div className="empty-state"><Spinner label="Loading day view..." /></div>
+              ) : dayView?.message ? (
+                <Alert type="info">{dayView.message}</Alert>
+              ) : dayView?.status === 'ok' ? (
+                <>
+                  <div className="day-view-summary" aria-label="Day summary">
+                    <Badge variant="info">{dayView.summary.booked} booked</Badge>
+                    <Badge variant="success">{dayView.summary.free} free</Badge>
+                    <Badge variant="neutral">{dayView.summary.total} slots</Badge>
+                  </div>
+                  <div className="day-view-legend" aria-label="Slot legend">
+                    <span><i className="legend-swatch legend-free" />Free</span>
+                    <span><i className="legend-swatch legend-booked" />Booked</span>
+                    <span><i className="legend-swatch legend-past" />Past</span>
+                  </div>
+                  {dayView.slots.length ? (
+                    <div className="day-slot-grid">
+                      {dayView.slots.map((slot) => (
+                        <article
+                          className={`slot-card ${slot.state === 'booked' ? 'slot-booked' : 'slot-free'} ${slot.passed ? 'slot-past' : ''}`}
+                          key={slot.startTime}
+                        >
+                          <div className="slot-card-heading">
+                            <strong>{formatTime12(slot.startTime)}</strong>
+                            <span>Slot {slot.slotNumber}</span>
+                          </div>
+                          {slot.appointment ? (
+                            <>
+                              <strong className="slot-token">Token #{slot.appointment.tokenNumber}</strong>
+                              <span>{slot.appointment.patientName}</span>
+                              <div className="slot-card-badges">
+                                <Badge variant={{
+                                  booked: 'info',
+                                  arrived: 'warning',
+                                  in_consultation: 'warning',
+                                  completed: 'success',
+                                }[slot.appointment.status] || 'neutral'}>
+                                  {slot.appointment.status.replaceAll('_', ' ')}
+                                </Badge>
+                                {slot.appointment.source === 'front_desk' && (
+                                  <Badge variant="neutral">Walk-in</Badge>
+                                )}
+                              </div>
+                              {slot.appointment.reason && (
+                                <p className="slot-reason" title={slot.appointment.reason}>
+                                  {slot.appointment.reason}
+                                </p>
+                              )}
+                            </>
+                          ) : (
+                            <strong className="slot-free-label">Free</strong>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState title="No slots for this date" />
+                  )}
+                </>
+              ) : null}
+            </section>
+          )}
+          {!schedule.isSaved && (
+            <section className="card">
+              <h2>Day view</h2>
+              <Alert type="info">Save your schedule to see your slots</Alert>
             </section>
           )}
         </div>

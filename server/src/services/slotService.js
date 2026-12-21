@@ -7,7 +7,7 @@ const ApiError = require("../utils/ApiError");
 const { todayString, addDays, dayOfWeek, nowMinutes } = require("../utils/dateTime");
 const { generateSlots, numberSlots, onlyAfter } = require("../utils/slots");
 
-async function getDaySlots(doctorId, date) {
+async function getDaySlots(doctorId, date, options = {}) {
   const doctor = await User.findOne({
     _id: doctorId,
     role: "doctor",
@@ -23,10 +23,11 @@ async function getDaySlots(doctorId, date) {
   }
 
   const today = todayString();
-  if (date < today) {
+  // The doctor day view is historical too; patient and front-desk checks stay unchanged.
+  if (!options.forDoctor && date < today) {
     throw ApiError.badRequest("You cannot view slots for a past date");
   }
-  if (date > addDays(today, schedule.maxAdvanceDays)) {
+  if (!options.forDoctor && date > addDays(today, schedule.maxAdvanceDays)) {
     throw ApiError.badRequest(
       `Bookings open only ${schedule.maxAdvanceDays} days ahead`,
     );
@@ -69,7 +70,9 @@ async function getDaySlots(doctorId, date) {
   // Number the full day first so today's remaining slots keep their original positions.
   const numberedSlots = numberSlots(fullDaySlots);
   const slots =
-    date === today ? onlyAfter(numberedSlots, nowMinutes()) : numberedSlots;
+    !options.forDoctor && date === today
+      ? onlyAfter(numberedSlots, nowMinutes())
+      : numberedSlots;
   const heldAppointments = await Appointment.find({
     doctor: doctor._id,
     date,

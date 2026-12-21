@@ -7,6 +7,7 @@ const {
   objectIdParam,
   saveScheduleSchema,
   addLeaveSchema,
+  slotsQuerySchema,
 } = require("../validators/schedule.validators");
 const scheduleController = require("../controllers/schedule.controller");
 
@@ -14,6 +15,11 @@ const router = express.Router();
 router.use(authenticate, authorize("doctor"));
 
 router.get("/me", scheduleController.getMySchedule);
+router.get(
+  "/me/day",
+  validate({ query: slotsQuerySchema.query }),
+  scheduleController.getMyDay,
+);
 router.put(
   "/me",
   validate(saveScheduleSchema),

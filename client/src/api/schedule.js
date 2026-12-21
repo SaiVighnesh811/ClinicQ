@@ -5,6 +5,10 @@ export function getMySchedule() {
   return api.get('/schedules/me')
 }
 
+export function getMyDay(date) {
+  return api.get('/schedules/me/day', { params: { date } })
+}
+
 export function saveMySchedule(body) {
   return api.put('/schedules/me', body)
 }

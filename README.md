@@ -4,21 +4,41 @@
 
 Patients can arrive without knowing how long they will wait or when their turn will come. Clinics also need to coordinate appointment slots, avoid booking two patients into the same time, and handle missed appointments. ClinicQ lets patients find doctors, book or join a waitlist, and see a public board that displays queue tokens without exposing patient identities. Receptionists and doctors update the live queue, while administrators manage staff and review clinic activity.
 
-## Demo accounts
+## Getting started accounts
 
-These are placeholders for local testing, not accounts seeded by the application.
-Replace them with demo data that you create in your own local database.
+ClinicQ has no pre-made accounts. The first administrator is created by a seed script, and everyone else is created through the app.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `<ADMIN_EMAIL>` | `<ADMIN_PASSWORD>` |
-| Doctor | `<DOCTOR_EMAIL>` | `<DOCTOR_PASSWORD>` |
-| Receptionist | `<RECEPTIONIST_EMAIL>` | `<RECEPTIONIST_PASSWORD>` |
-| Patient | `<PATIENT_EMAIL>` | `<PATIENT_PASSWORD>` |
+### 1. Create the admin
 
-The seed script creates only the first administrator.
-An administrator creates doctor and receptionist accounts from the Staff page.
-Patients can register through the public registration page.
+Set these in `server/.env` (defaults are in `server/.env.example`):
+
+    ADMIN_EMAIL=admin@clinicq.com
+    ADMIN_PASSWORD=ChangeMe@123
+
+Then run:
+
+    npm run seed:admin --prefix server
+
+The password needs at least 8 characters, with a letter and a number. Running the script again does nothing if an admin already exists. Use your own values if you prefer.
+
+### 2. Create the rest of the demo data
+
+| Role | How to create it |
+|---|---|
+| Doctor | Log in as admin, open **Staff**, click **Add staff**, choose Doctor (a specialization is required). A temporary password is shown once. |
+| Receptionist | Same page, choose Receptionist. |
+| Patient | Open `/register` and sign up (public registration always creates a patient). |
+
+Staff accounts are forced to change the temporary password at first login. After a doctor logs in, they open **My schedule** and save their weekly hours, which makes them visible to patients.
+
+### Quick demo path
+
+1. Admin creates a doctor and a receptionist.
+2. Doctor saves a schedule.
+3. A patient registers and books a slot.
+4. The receptionist checks the patient in.
+5. The doctor calls the next patient.
+6. Open `/board` to see the live queue.
 
 ## Features
 
@@ -50,7 +70,7 @@ Patients can register through the public registration page.
 ### Doctor
 
 - Set weekly working days, working hours, breaks, slot length, and booking horizon.
-- Preview slots computed from the saved schedule.
+- Open a day view that shows every slot as free or booked, with the token, patient name, reason and status (no phone or email), and move between dates.
 - Add and remove leave dates.
 - View today's appointment list and queue summary.
 - Start an arrived appointment and complete the consultation.
@@ -105,6 +125,7 @@ In the table, “Any signed-in role” means patient, receptionist, doctor, or a
 | Create, list, activate, deactivate, or reset staff accounts | No | No | No | No | Yes |
 | List, resolve, or dismiss staff reports | No | No | No | No | Yes |
 | View clinic statistics | No | No | No | No | Yes |
+| View own day's free and booked slots | No | No | No | Yes | No |
 
 ### RBAC rules enforced by the API
 
@@ -167,6 +188,10 @@ today, so a token does not change as the day progresses.
 The token is therefore unique for a doctor and clinic date without a database
 counter. Unbooked slots can leave gaps in the sequence.
 The legacy `Counter` model remains in the source tree but is not used by booking.
+
+### Doctor day view
+
+Doctors see their own day as a grid of slots marked free or booked. A pure function merges the computed slots with that day's held appointments, matched by start time, and also flags slots whose end time has passed. The doctor-only endpoint returns patient names and reasons but never phone numbers or emails, and it allows past dates so a doctor can review earlier days.
 
 ### Waitlist promotion
 
@@ -430,6 +455,7 @@ The API returns successful data in a `{ success: true, data: ... }` envelope.
 | GET | `/doctors` | Any signed-in role | Lists active doctors with published schedules. |
 | GET | `/doctors/:id` | Any signed-in role | Reads an active doctor's profile and weekly schedule. |
 | GET | `/doctors/:id/slots` | Any signed-in role | Computes availability for a selected clinic date. |
+| GET | `/schedules/me/day` | Doctor | Lists the doctor's slots for any date, marked free or booked with token, patient name, reason and status. |
 
 ### Appointments
 
@@ -477,10 +503,10 @@ The client uses Vite and runs on a separate development server.
 
 ### Clone and install
 
-Replace `<repository-url>` with the repository address provided to you.
+Replace `https://github.com/SaiVighnesh811/ClinicQ.git` with the repository address provided to you.
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/SaiVighnesh811/ClinicQ.git
 cd ClinicQ
 cd server
 npm install
@@ -597,6 +623,7 @@ middleware, and selected Express routes using Supertest.
 | `server/tests/queue.unit.test.js` | Queue transitions, token-only board aggregation, statistics helpers, queue validation, appointment indexes, and protected routes. |
 | `server/tests/slots.unit.test.js` | Slot generation and numbering, clinic-local dates, schedule and leave schemas, and route authentication. |
 | `server/tests/staff.unit.test.js` | Temporary passwords, staff-report serialization and validation, staff schemas, and route authentication. |
+| `server/tests/daySchedule.unit.test.js` | Merging slots with appointments, the passed-slot flag, day summary counts, and authentication on the day route. |
 
 ### Manual verification record
 
@@ -733,7 +760,6 @@ I built ClinicQ chapter by chapter using the Code0 VS Code extension. For each c
 - Only an admin can deactivate staff accounts, and doctors can only report a receptionist (staff flags).
 - Single-clinic scope, kept deliberately to keep the booking logic correct.
 - Doctors see free and booked slots in a day view, without patient contact details.
-- Appointments follow doctor leave. Booked patients move to the next working day, and schedule edits that would orphan appointments are blocked. *(Keep this line only if you built it.)*
 
 ### Limits of my testing
 The automated tests do not use a database, so end-to-end behaviour such as concurrent bookings was verified manually against MongoDB Atlas.

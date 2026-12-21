@@ -4,21 +4,41 @@
 
 Patients can arrive without knowing how long they will wait or when their turn will come. Clinics also need to coordinate appointment slots, avoid booking two patients into the same time, and handle missed appointments. ClinicQ lets patients find doctors, book or join a waitlist, and see a public board that displays queue tokens without exposing patient identities. Receptionists and doctors update the live queue, while administrators manage staff and review clinic activity.
 
-## Demo accounts
+## Getting started accounts
 
-These are placeholders for local testing, not accounts seeded by the application.
-Replace them with demo data that you create in your own local database.
+ClinicQ has no pre-made accounts. The first administrator is created by a seed script, and everyone else is created through the app.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `<ADMIN_EMAIL>` | `<ADMIN_PASSWORD>` |
-| Doctor | `<DOCTOR_EMAIL>` | `<DOCTOR_PASSWORD>` |
-| Receptionist | `<RECEPTIONIST_EMAIL>` | `<RECEPTIONIST_PASSWORD>` |
-| Patient | `<PATIENT_EMAIL>` | `<PATIENT_PASSWORD>` |
+### 1. Create the admin
 
-The seed script creates only the first administrator.
-An administrator creates doctor and receptionist accounts from the Staff page.
-Patients can register through the public registration page.
+Set these in `server/.env` (defaults are in `server/.env.example`):
+
+    ADMIN_EMAIL=admin@clinic.com
+    ADMIN_PASSWORD=admin@123
+
+Then run:
+
+    npm run seed:admin --prefix server
+
+The password needs at least 8 characters, with a letter and a number. Running the script again does nothing if an admin already exists. Use your own values if you prefer.
+
+### 2. Create the rest of the demo data
+
+| Role | How to create it |
+|---|---|
+| Doctor | Log in as admin, open **Staff**, click **Add staff**, choose Doctor (a specialization is required). A temporary password is shown once. |
+| Receptionist | Same page, choose Receptionist. |
+| Patient | Open `/register` and sign up (public registration always creates a patient). |
+
+Staff accounts are forced to change the temporary password at first login. After a doctor logs in, they open **My schedule** and save their weekly hours, which makes them visible to patients.
+
+### Quick demo path
+
+1. Admin creates a doctor and a receptionist.
+2. Doctor saves a schedule.
+3. A patient registers and books a slot.
+4. The receptionist checks the patient in.
+5. The doctor calls the next patient.
+6. Open `/board` to see the live queue.
 
 ## Features
 
